@@ -1,8 +1,8 @@
-name: Solar Sentinel
+name: Solar Sentinel Tablet
 description: Visualize your solar panel array with live per-panel power and historical time-slider
 url: https://github.com/smcneece/solar-sentinel
-version: "2026.12.2"
-slug: solar_sentinel
+version: "2026.12.2-tablet.1"
+slug: solar_sentinel_tablet
 init: false
 arch:
   - aarch64

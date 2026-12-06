@@ -1,0 +1,56 @@
+/* Side-column layout for wide, short screens (e.g. Fire HD 10 in landscape).
+   Panels get the full height on the left; grid chart, sun arc and production
+   chart stack in a column on the right. Applies only to the desktop view,
+   so the layout editor and phone view are unchanged. */
+@media (min-width: 861px) and (orientation: landscape) and (max-height: 900px) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 30vw, 420px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "header header"
+      "panels side"
+      "legend side";
+  }
+  .header { grid-area: header; }
+  .panels-section { grid-area: panels; min-height: 0; padding: 0.6rem; }
+  .color-legend {
+    grid-area: legend;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .arc-section {
+    grid-area: side;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 0;
+    overflow: hidden;
+    border-top: none;
+    border-left: 1px solid var(--border);
+    padding: 0.5rem;
+  }
+
+  /* Charts become normal stacked cards instead of floating beside the arc */
+  .arc-left-panel,
+  .arc-chart-panel {
+    position: static;
+    flex: 1 1 0;
+    min-height: 120px;
+  }
+  .arc-inner {
+    order: -1;            /* sun arc + time controls on top */
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    flex-shrink: 0;
+  }
+  #sun-arc { height: 130px; }
+
+  /* Time controls wrap instead of overflowing the narrow column */
+  .arc-nav { flex-wrap: wrap; row-gap: 0.35rem; }
+  .arc-nav-left, .arc-nav-right { flex: 1 1 auto; }
+  .arc-nav-center { order: 3; flex: 1 1 100%; justify-content: center; }
+}

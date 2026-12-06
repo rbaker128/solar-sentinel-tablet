@@ -250,6 +250,7 @@ async def handle_panels_js(request):  return _js("/app/panels.js")
 async def handle_layout_js(request):  return _js("/app/layout.js")
 async def handle_mobile_js(request):  return _js("/app/mobile.js")
 async def handle_mobile_css(request): return _css("/app/mobile.css")
+async def handle_side_css(request):   return _css("/app/side-layout.css")
 
 
 async def handle_api_panels(request):
@@ -1140,6 +1141,7 @@ def main():
     app.router.add_get("/layout.js",              handle_layout_js)
     app.router.add_get("/mobile.js",              handle_mobile_js)
     app.router.add_get("/mobile.css",             handle_mobile_css)
+    app.router.add_get("/side-layout.css",        handle_side_css)
     app.router.add_get("/api/panels",             handle_api_panels)
     app.router.add_get("/api/sun",                handle_api_sun)
     app.router.add_get("/api/history",            handle_api_history)
