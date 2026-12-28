@@ -1,5 +1,7 @@
 # Solar Sentinel - Home Assistant App / Add-on
 
+> 🧩 **Fork notice**: This is a fork of [smcneece/solar-sentinel](https://github.com/smcneece/solar-sentinel) that adds a side-column layout for landscape tablets (such as the Amazon Fire HD 10). The original project, its license (MIT), and its copyright notice are unchanged. Report issues with the original app to the upstream project.
+
 Know exactly which panels are pulling their weight and which are not. Solar Sentinel connects to your existing HA Energy Dashboard and displays every inverter or micro-inverter as a live color-coded card, so you can see your array health at a glance without digging through the HA energy graphs.
 
 Should work with any solar integration already configured in the Energy Dashboard: SunPower, Enphase, Fronius, SolarEdge, and anything else that feeds per-panel or per-inverter data into HA. No extra integration setup required.
