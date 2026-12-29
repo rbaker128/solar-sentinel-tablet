@@ -23,6 +23,10 @@ This fork adds a side-column layout for wide, short screens such as an Amazon Fi
 | Taller than 900 px (most desktop monitors) | **Original layout:** the panel map on top with the charts underneath, unchanged from upstream. |
 | Narrow screens and phones | **Mobile view:** unchanged from upstream. |
 
+![Tablet layout on a Fire HD 10 in landscape](images/tablet-view.png)
+
+*Side-by-side layout on an Amazon Fire HD 10 in landscape.*
+
 The Layout Editor is unchanged and still works on desktop only.
 
 **Try it on a computer:** shrink your browser window to less than about 900 px tall (or zoom the page to 125 to 150%) and the page switches to the side-by-side layout. Make it taller again and it switches back.
