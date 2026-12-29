@@ -13,6 +13,22 @@ Should work with any solar integration already configured in the Energy Dashboar
 
 > 📱 **Mobile view included**: Solar Sentinel detects phones and narrow screens automatically and switches to a dedicated mobile layout. The mobile view includes the full panel grid, sun arc with time slider, chart tabs (Grid, Production, Battery), day navigation, and settings, all optimized for touch. No configuration required.
 
+## Tablet layout (this fork)
+
+This fork adds a side-column layout for wide, short screens such as an Amazon Fire HD 10 held in landscape. It switches on and off automatically based on the browser window's size, so there is nothing to configure.
+
+| Window size | Layout |
+|---|---|
+| Landscape, wider than 860 px and **900 px tall or less** | **Side by side:** the panel map fills the left side at full height, and the sun arc, grid chart and production chart stack in a column on the right (300 to 420 px wide). |
+| Taller than 900 px (most desktop monitors) | **Original layout:** the panel map on top with the charts underneath, unchanged from upstream. |
+| Narrow screens and phones | **Mobile view:** unchanged from upstream. |
+
+The Layout Editor is unchanged and still works on desktop only.
+
+**Try it on a computer:** shrink your browser window to less than about 900 px tall (or zoom the page to 125 to 150%) and the page switches to the side-by-side layout. Make it taller again and it switches back.
+
+The rules live in `addon/app/side-layout.css`. To change when the side layout kicks in, edit the `max-height` and `min-width` values in its `@media` line.
+
 > [![Sponsor](https://img.shields.io/badge/Sponsor-💖-pink)](https://github.com/sponsors/smcneece) If Solar Sentinel helps you spot a shaded panel, a failing micro-inverter, or just gives you something satisfying to look at on a sunny day, consider sponsoring! Even a small one-time amount shows appreciation. Check out my [other HA projects](https://github.com/smcneece?tab=repositories) while you're here.
 >
 > ⭐ **Finding this useful?** Star the repo so other HA users can find it!
