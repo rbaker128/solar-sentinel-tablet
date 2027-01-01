@@ -179,7 +179,7 @@ async def get_sun_state() -> dict:
 
 # ── Inverter discovery ───────────────────────────────────────────────────
 
-async def discover_solar_inverters() -> list:
+async def discover_solar_inverters(energy_pattern: str = "") -> list:
     """Discover per-inverter power sensors via the Energy Dashboard and entity registry.
 
     Returns list of dicts:
@@ -194,21 +194,42 @@ async def discover_solar_inverters() -> list:
     A device with several solar sources becomes one panel per source, each paired
     with the power sensor sharing its channel number (see _match_channels).
     """
-    energy_config = await get_energy_config()
-    solar_energy_ids = [
-        src["stat_energy_from"]
-        for src in energy_config.get("energy_sources", [])
-        if src.get("type") == "solar" and src.get("stat_energy_from")
-    ]
+    registry = await get_entity_registry()
+
+    if energy_pattern:
+        # Tablet fork: find per-panel energy sensors by name, so the Energy
+        # Dashboard can keep a single whole-system solar source.
+        try:
+            rx = re.compile(energy_pattern)
+        except re.error:
+            _LOGGER.error("Invalid panel_energy_pattern %r; using the Energy Dashboard", energy_pattern)
+            rx = None
+        solar_energy_ids = sorted(
+            e["entity_id"] for e in registry
+            if rx and rx.search(e["entity_id"]) and not e.get("disabled_by")
+        ) if rx else []
+        if solar_energy_ids:
+            _LOGGER.info("Found %d panel energy sensor(s) matching %r",
+                         len(solar_energy_ids), energy_pattern)
+        elif rx:
+            _LOGGER.warning("No entities match panel_energy_pattern %r; using the Energy Dashboard",
+                            energy_pattern)
+    else:
+        solar_energy_ids = []
 
     if not solar_energy_ids:
-        _LOGGER.warning("No solar sources in Energy Dashboard. Sources: %s",
-                        energy_config.get("energy_sources", []))
-        return []
+        energy_config = await get_energy_config()
+        solar_energy_ids = [
+            src["stat_energy_from"]
+            for src in energy_config.get("energy_sources", [])
+            if src.get("type") == "solar" and src.get("stat_energy_from")
+        ]
+        if not solar_energy_ids:
+            _LOGGER.warning("No solar sources in Energy Dashboard. Sources: %s",
+                            energy_config.get("energy_sources", []))
+            return []
+        _LOGGER.debug("Solar energy sensors from Energy Dashboard: %s", solar_energy_ids)
 
-    _LOGGER.debug("Solar energy sensors from Energy Dashboard: %s", solar_energy_ids)
-
-    registry = await get_entity_registry()
     registry_by_id = {e["entity_id"]: e for e in registry}
 
     # Group registry entries by device_id for fast per-device lookup

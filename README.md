@@ -33,6 +33,16 @@ The Layout Editor is unchanged and still works on desktop only.
 
 The rules live in `addon/app/side-layout.css`. To change when the side layout kicks in, edit the `max-height` and `min-width` values in its `@media` line.
 
+### Panels survive restarts (this fork)
+
+Upstream Solar Sentinel finds panels only from the Energy Dashboard's solar sources, every time it starts. If your Energy Dashboard uses one whole-system solar source (so the Energy dashboard's Sankey chart stays readable), every restart drops the view to a single "panel".
+
+This fork changes that:
+
+- **It remembers its panels.** After each successful discovery, the panel list is saved with the layout. On restart, the saved list is loaded and discovery is skipped.
+- **A smaller rescan doesn't wipe the list.** If Re-discover finds fewer panels than were saved, the saved list is kept and the log says so. To replace it anyway (for example, after removing panels), call `api/rediscover?force=1`.
+- **Optional: find panels by sensor name.** Set `panel_energy_pattern` to a regular expression that matches your per-panel energy sensors, and discovery uses those instead of the Energy Dashboard. For the Enhanced SunPower integration, that is `^sensor\.inverter_e[0-9a-z]+_lifetime_power$`. This setting has no field in the Settings dialog yet; set it with a POST to `api/settings`, such as `{"panel_energy_pattern": "..."}`. Leave it empty for upstream behavior.
+
 > [![Sponsor](https://img.shields.io/badge/Sponsor-💖-pink)](https://github.com/sponsors/smcneece) If Solar Sentinel helps you spot a shaded panel, a failing micro-inverter, or just gives you something satisfying to look at on a sunny day, consider sponsoring! Even a small one-time amount shows appreciation. Check out my [other HA projects](https://github.com/smcneece?tab=repositories) while you're here.
 >
 > ⭐ **Finding this useful?** Star the repo so other HA users can find it!

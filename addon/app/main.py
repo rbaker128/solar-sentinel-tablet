@@ -74,6 +74,44 @@ def _compute_color(power_w: float, avg_w: float, status: str, peak_w: float = 0.
 
 # ── Refresh loop ─────────────────────────────────────────────────────────
 
+_force_discovery = False   # set by a manual re-discover: skip the saved panel list
+_discovery_note = ""       # what the last discovery did, for the re-discover answer
+
+
+async def _load_or_discover_inverters() -> list:
+    """Tablet fork: use the saved panel list after a restart; discover only when
+    there is none, or when a manual re-discover asks. A discovery that finds
+    fewer panels than were saved keeps the saved list (unless forced), so a
+    single whole-system source in the Energy Dashboard cannot shrink the view."""
+    global _force_discovery, _discovery_note
+    saved = storage.get_inverters()
+    manual = _force_discovery
+    _force_discovery = False
+
+    if saved and not manual:
+        _LOGGER.info("Loaded %d saved solar panel(s); skipping discovery", len(saved))
+        _discovery_note = "loaded_saved"
+        return saved
+
+    pattern = (storage.get_settings().get("panel_energy_pattern") or "").strip()
+    _LOGGER.info("Running inverter discovery%s...",
+                 f" (pattern {pattern!r})" if pattern else "")
+    found = await ha_api.discover_solar_inverters(pattern)
+
+    if saved and len(found) < len(saved) and manual != "force":
+        _LOGGER.warning(
+            "Discovery found %d panel(s), fewer than the %d saved; keeping the saved list. "
+            "Use re-discover with ?force=1 to replace it.", len(found), len(saved))
+        _discovery_note = "kept_saved"
+        return saved
+
+    if found:
+        storage.save_inverters(found)
+        _LOGGER.info("Saved %d discovered panel(s)", len(found))
+        _discovery_note = "discovered"
+    return found
+
+
 async def do_refresh() -> bool:
     """Returns True if all discovered panels are unavailable (signals fast retry to caller)."""
     global _panels_cache, _ha_tz, _ha_location, _inverters, _grid_entities, _batteries, _battery_discovered, _prev_panel_count, _prev_producing, _grid_discovery_ts, _battery_discovery_ts
@@ -92,8 +130,7 @@ async def do_refresh() -> bool:
                             "will fall back to live sun.sun values.")
 
     if not _inverters:
-        _LOGGER.info("Running inverter discovery...")
-        _inverters = await ha_api.discover_solar_inverters()
+        _inverters = await _load_or_discover_inverters()
         if not _inverters:
             _LOGGER.warning("No solar inverters discovered. Is the Energy Dashboard configured?")
             _panels_cache = []
@@ -412,8 +449,10 @@ async def handle_api_rename(request):
 
 
 async def handle_api_rediscover(request):
-    global _inverters, _grid_entities, _batteries, _battery_discovered
-    _LOGGER.info("Manual re-discovery triggered")
+    global _inverters, _grid_entities, _batteries, _battery_discovered, _force_discovery
+    force = request.rel_url.query.get("force", "") in ("1", "true", "yes")
+    _LOGGER.info("Manual re-discovery triggered%s", " (force)" if force else "")
+    _force_discovery = "force" if force else True
     _inverters = []
     _grid_entities = {}
     _batteries = []
@@ -427,6 +466,7 @@ async def handle_api_rediscover(request):
         "panels": len(_inverters),
         "grid": bool(_grid_entities.get("import_id") or _grid_entities.get("export_id")),
         "batteries": len(_batteries),
+        "discovery": _discovery_note,
     }
     _LOGGER.info("Manual re-discovery found %d panel(s), grid=%s, %d battery source(s)",
                  result["panels"], result["grid"], result["batteries"])

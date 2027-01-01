@@ -1,8 +1,11 @@
 """JSON persistence for Solar Sentinel.
 
-Data lives in a single file with two top-level keys:
-  layout   -- user-defined panel labels; keyed by entity_id
-  settings -- global settings
+Data lives in a single file with these top-level keys:
+  layout    -- user-defined panel labels; keyed by entity_id
+  settings  -- global settings
+  grid      -- panel positions for the roof layout
+  inverters -- the last panel list that discovery found (tablet fork), so a
+               restart does not depend on the Energy Dashboard
 
 Single-process add-on: no locking needed."""
 
@@ -23,6 +26,9 @@ DEFAULT_SETTINGS = {
     "show_panel_unit": True,
     "name_strip": "",
     "invert_battery_power": False,
+    # Tablet fork: regex of per-panel energy sensors to discover panels from,
+    # instead of the Energy Dashboard's solar sources. Empty = upstream behavior.
+    "panel_energy_pattern": "",
 }
 
 
@@ -58,7 +64,7 @@ def get_settings() -> dict:
 def save_settings(updates: dict) -> dict:
     data = _load()
     current = {**DEFAULT_SETTINGS, **data.get("settings", {})}
-    allowed = {"refresh_interval", "min_avg_w", "peak_panel_w", "show_grid_chart", "show_panel_names", "show_panel_unit", "name_strip", "invert_battery_power"}
+    allowed = {"refresh_interval", "min_avg_w", "peak_panel_w", "show_grid_chart", "show_panel_names", "show_panel_unit", "name_strip", "invert_battery_power", "panel_energy_pattern"}
     for key in allowed:
         if key in updates:
             current[key] = updates[key]
@@ -112,3 +118,16 @@ def save_grid(update: dict) -> dict:
     data["grid"] = result
     _save(data)
     return result
+
+
+def get_inverters() -> list:
+    """Returns the saved panel list from the last successful discovery (may be empty)."""
+    saved = _load().get("inverters", [])
+    return saved if isinstance(saved, list) else []
+
+
+def save_inverters(inverters: list) -> None:
+    """Persist the discovered panel list so it survives add-on and HA restarts."""
+    data = _load()
+    data["inverters"] = list(inverters)
+    _save(data)
